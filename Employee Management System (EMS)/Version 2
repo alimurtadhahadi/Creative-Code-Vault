@@ -1,0 +1,453 @@
+#include <iostream>
+#include <conio.h>
+#include <vector>
+#include <windows.h>
+#include <stdio.h>
+#include <cstdlib>
+#include <ctime>
+#include <string>
+using namespace std;
+
+void Alert(int times)
+{
+	for (int i = 0; i < times; i++) {
+		system("color 4F");
+		Sleep(500);
+		system("color 0F");
+		Sleep(500);
+	}
+}
+
+string MyToLower(string str)
+{
+	for (size_t i = 0; i < str.length(); i++) {
+		if (str[i] >= 65 && str[i] <= 90) {
+			str[i] += 32;
+		}
+	}
+	return str;
+}
+
+char ToAsciiChar(int code)
+{
+	return static_cast<unsigned char>(code);
+}
+
+struct stUsefulSymboles
+{
+	char TL = ToAsciiChar(201); // ╔
+	char TR = ToAsciiChar(187); // ╗
+	char BL = ToAsciiChar(200); // ╚
+	char BR = ToAsciiChar(188); // ╝
+	char H = ToAsciiChar(205); // ═
+	char V = ToAsciiChar(186); // ║
+	char TR_J = ToAsciiChar(204); // ╠
+	char TL_J = ToAsciiChar(185); // ╣
+	char CR = ToAsciiChar(206); // ╬
+	char T_DOWN = ToAsciiChar(203); // ╦
+	char T_UP = ToAsciiChar(202); // ╩
+	char LQ = ToAsciiChar(174); // «
+	char RQ = ToAsciiChar(175); // »
+	char S_LIGHT = ToAsciiChar(176); // ░
+	char S_MED = ToAsciiChar(177); // ▒
+	char S_DARK = ToAsciiChar(178); // ▓
+};
+
+enum enIsHired {
+	hired = 1, rejected = 2
+};
+
+enum enCV {
+	Entry_Level = 1, Junior = 2, Mid_Senior = 3, Senior = 4, Principal = 5
+};
+
+struct stEmployees {
+	string FullName;
+	int FullNameSpacesHalf;
+	int Age;
+	enCV CV;
+	string SeniorityLevelName;
+	int SeniorityLevelNameSpacesHalf;
+	enIsHired IsHired;
+};
+
+int RandomNumber(int From, int To)
+{
+	int randNum = rand() % (To - From + 1) + From;
+	return randNum;
+}
+
+string FullName(short range)
+{
+	string FirstName, LastName, FullName;
+	do {
+		cout << "Please enter your First Name : ";
+		cin >> FirstName;
+		cout << " Please enter your Last Name : ";
+		cin >> LastName;
+		FullName = FirstName + " " + LastName;
+		if (FullName.length() > range) {
+			printf("\n[ERROR]: This name is too long! (Length: %d). Maximum allowed is %d characters.\n\n",
+				(int)FullName.length(), range);
+		}
+	} while (FullName.length() > range);
+	return FullName;
+}
+
+bool CheckAge(int SmallerThanAge, int Age, int GreaterThanAge)
+{
+	return (Age < SmallerThanAge || Age > GreaterThanAge);
+}
+
+int Age()
+{
+	stUsefulSymboles UsefulSymboles;
+	HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+
+	int minAge = 5;
+	int maxAge = 100;
+	int selectedAge = 21;
+
+	int key = 0;
+	while (true) {
+		system("cls");
+		SetConsoleTextAttribute(hConsole, 3);
+		cout << "\t\t\t\t\t\t" << UsefulSymboles.TL << string(26, UsefulSymboles.H) << UsefulSymboles.TR << endl;
+		printf("\t\t\t\t\t\t%c  Please Select Your Age  %c \n", UsefulSymboles.V, UsefulSymboles.V);
+		cout << "\t\t\t\t\t\t" << UsefulSymboles.TR_J << string(26, UsefulSymboles.H) << UsefulSymboles.TL_J << endl;
+		printf("\t\t\t\t\t\t%c (Use Up/Down Arrow Keys) %c \n", UsefulSymboles.V, UsefulSymboles.V);
+		cout << "\t\t\t\t\t\t" << UsefulSymboles.BL << string(26, UsefulSymboles.H) << UsefulSymboles.BR << endl << endl;
+
+		for (int offset = -4; offset <= 4; offset++) {
+			int displayAge = selectedAge + offset;
+			if (displayAge >= minAge && displayAge <= maxAge) {
+				if (offset == 0) {
+					SetConsoleTextAttribute(hConsole, 10);
+					cout << "\t\t\t\t\t\t             " << UsefulSymboles.RQ << "  " << displayAge << "  " << UsefulSymboles.LQ << endl;
+				}
+				else {
+					SetConsoleTextAttribute(hConsole, 7);
+					cout << "\t\t\t\t\t\t                " << displayAge << endl;
+				}
+			}
+			else {
+				cout << endl;
+			}
+		}
+
+		SetConsoleTextAttribute(hConsole, 3);
+		cout << "\n\n\t\t\t\t\t\t      Selected Age : ";
+		SetConsoleTextAttribute(hConsole, 10);
+		cout << selectedAge;
+
+		key = _getch();
+		if (key == 224) {
+			key = _getch();
+			if (key == 72) {
+				selectedAge--;
+				if (selectedAge < 5) selectedAge = 100;
+			}
+			else if (key == 80) {
+				selectedAge++;
+				if (selectedAge > 100) selectedAge = 5;
+			}
+		}
+		else if (key == 13) {
+			system("cls");
+			SetConsoleTextAttribute(hConsole, 11);
+			cout << "\n  Selected Age: " << selectedAge << "\n\n";
+			SetConsoleTextAttribute(hConsole, 7);
+			Sleep(1000);
+			return selectedAge;
+		}
+	}
+}
+
+enCV CV()
+{
+	stUsefulSymboles UsefulSymboles;
+	HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+
+	string options[5] = { "Entry_Level", "Junior", "Mid_Senior", "Senior", "Principal" };
+	int currentIndex = 0;
+	int key = 0;
+	while (true) {
+		system("cls");
+		SetConsoleTextAttribute(hConsole, 3);
+		cout << "\t\t\t\t\t" << UsefulSymboles.TL << string(40, UsefulSymboles.H) << UsefulSymboles.TR << endl;
+		printf("\t\t\t\t\t%c    Employee Management System (EMS)    %c \n", UsefulSymboles.V, UsefulSymboles.V);
+		cout << "\t\t\t\t\t" << UsefulSymboles.TR_J << string(40, UsefulSymboles.H) << UsefulSymboles.TL_J << endl;
+		printf("\t\t\t\t\t%c Please enter your Seniority Level (CV) %c \n", UsefulSymboles.V, UsefulSymboles.V);
+		cout << "\t\t\t\t\t" << UsefulSymboles.BL << string(40, UsefulSymboles.H) << UsefulSymboles.BR << endl << endl;
+		for (int i = 0; i < 5; i++) {
+			if (i == currentIndex) {
+				SetConsoleTextAttribute(hConsole, 10);
+				cout << "\t\t\t\t\t\t    " << UsefulSymboles.RQ << " " << options[i]
+					<< " " << UsefulSymboles.LQ << "      " << endl;
+			}
+			else {
+				SetConsoleTextAttribute(hConsole, 7);
+				cout << "\t\t\t\t\t\t      " << options[i] << endl;
+			}
+		}
+		SetConsoleTextAttribute(hConsole, 3);
+		cout << "\n\n\t\t\t\t\t current Option : ";
+		SetConsoleTextAttribute(hConsole, 10);
+		cout << options[currentIndex];
+		SetConsoleTextAttribute(hConsole, 11);
+		key = _getch();
+		if (key == 224) {
+			key = _getch();
+
+			if (key == 72) {
+				currentIndex--;
+				if (currentIndex < 0) currentIndex = 4;
+			}
+			else if (key == 80) {
+				currentIndex++;
+				if (currentIndex > 4) currentIndex = 0;
+			}
+		}
+		else if (key == 13) {
+			system("cls");
+			SetConsoleTextAttribute(hConsole, 11);
+			cout << "\n  Selected: " << options[currentIndex] << "\n " << endl;
+			SetConsoleTextAttribute(hConsole, 7);
+			Sleep(1000);
+			switch (currentIndex) {
+			case 0:   return enCV::Entry_Level;
+			case 1:   return enCV::Junior;
+			case 2:   return enCV::Mid_Senior;
+			case 3:   return enCV::Senior;
+			case 4:   return enCV::Principal;
+			}
+		}
+	}
+	return enCV::Entry_Level;
+}
+
+string GetSeniorityLevelName(enCV CV)
+{
+	switch (CV) {
+	case enCV::Entry_Level:  return "Entry Level";
+	case enCV::Junior:      return "Junior";
+	case enCV::Mid_Senior:  return "Mid Senior";
+	case enCV::Senior:      return "Senior";
+	case enCV::Principal:   return "Principal";
+	}
+	return "Unknown";
+}
+
+enIsHired isHired(const stEmployees& Employees, enCV CV, int& salary)
+{
+	if (Employees.Age < 21 || Employees.Age > 45)
+	{
+		if (CV == enCV::Senior) {
+			if (Employees.Age < 21) {
+				salary = RandomNumber(800, 1000);
+			}
+			else {
+				salary = RandomNumber(1400, 1600);
+			}
+			return enIsHired::hired;
+		}
+		else if (CV == enCV::Principal) {
+			if (Employees.Age < 21) {
+				salary = RandomNumber(2000, 2500);
+			}
+			else {
+				salary = RandomNumber(2500, 3000);
+			}
+			return enIsHired::hired;
+		}
+		return enIsHired::rejected;
+	}
+	else
+	{
+		if (CV == enCV::Mid_Senior) {
+			salary = RandomNumber(900, 1000);
+			return enIsHired::hired;
+		}
+		else if (CV == enCV::Senior) {
+			salary = RandomNumber(2000, 2500);
+			return enIsHired::hired;
+		}
+		else if (CV == enCV::Principal) {
+			salary = RandomNumber(3000, 3500);
+			return enIsHired::hired;
+		}
+		return enIsHired::rejected;
+	}
+}
+
+stEmployees assembl()
+{
+	int salary = 0;
+	stEmployees Employees;
+	Employees.FullName = FullName(30);
+
+	int leftSpaceName = (32 - (int)Employees.FullName.length()) / 2;
+	if (leftSpaceName < 0) leftSpaceName = 0;
+	Employees.FullNameSpacesHalf = leftSpaceName;
+
+	Employees.Age = Age();
+	Employees.CV = CV();
+	Employees.SeniorityLevelName = GetSeniorityLevelName(Employees.CV);
+
+	int leftSpaceCV = (22 - (int)Employees.SeniorityLevelName.length()) / 2;
+	if (leftSpaceCV < 0) leftSpaceCV = 0;
+	Employees.SeniorityLevelNameSpacesHalf = leftSpaceCV;
+
+	Employees.IsHired = isHired(Employees, Employees.CV, salary);
+	system("cls");
+	return Employees;
+}
+
+string isHiredName(stEmployees Employees)
+{
+	if (Employees.IsHired == enIsHired::hired)
+		return "   is Hired   ";
+	else
+		return " is Rejected  ";
+}
+
+bool IsUserAgree()
+{
+	stUsefulSymboles UsefulSymboles;
+	HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+
+	string options[2] = { "Yes,Of course", "No,I don't want" };
+	int currentIndex = 0;
+	int key = 0;
+	while (true) {
+		system("cls");
+		SetConsoleTextAttribute(hConsole, 3);
+		cout << "\t\t\t\t\t\t" << UsefulSymboles.TL << string(40, UsefulSymboles.H) << UsefulSymboles.TR << endl;
+		printf("\t\t\t\t\t\t%c  Do you want to enter More applicants  %c \n", UsefulSymboles.V, UsefulSymboles.V);
+		cout << "\t\t\t\t\t\t" << UsefulSymboles.BL << string(40, UsefulSymboles.H) << UsefulSymboles.BR << endl << endl;
+		for (int i = 0; i < 2; i++) {
+			if (i == currentIndex) {
+				SetConsoleTextAttribute(hConsole, 10);
+				cout << "\t\t\t\t\t\t    " << UsefulSymboles.RQ << "  " << options[i]
+					<< " " << UsefulSymboles.LQ << "      " << endl;
+			}
+			else {
+				SetConsoleTextAttribute(hConsole, 7);
+				cout << "\t\t\t\t\t\t      " << options[i] << endl;
+			}
+		}
+		SetConsoleTextAttribute(hConsole, 3);
+		cout << "\n\n\t\t\t\t\t\t current Option : ";
+		SetConsoleTextAttribute(hConsole, 10);
+		cout << options[currentIndex];
+		SetConsoleTextAttribute(hConsole, 11);
+		key = _getch();
+		if (key == 224) {
+			key = _getch();
+
+			if (key == 72) {
+				currentIndex--;
+				if (currentIndex < 0) currentIndex = 1;
+			}
+			else if (key == 80) {
+				currentIndex++;
+				if (currentIndex > 1) currentIndex = 0;
+			}
+		}
+		else if (key == 13) {
+			system("cls");
+			SetConsoleTextAttribute(hConsole, 11);
+			cout << "\n  Selected: " << options[currentIndex] << "\n " << endl;
+			SetConsoleTextAttribute(hConsole, 7);
+			Sleep(1000);
+			return (currentIndex == 0);
+		}
+	}
+	return false;
+}
+
+void PrintCardAndHiredOrNot(int i, stEmployees Employees)
+{
+	stUsefulSymboles UsefulSymboles;
+	if (i == 0) {
+		cout << UsefulSymboles.TL << string(32, UsefulSymboles.H) << UsefulSymboles.T_DOWN << string(5, UsefulSymboles.H) <<
+			UsefulSymboles.T_DOWN << string(22, UsefulSymboles.H) << UsefulSymboles.T_DOWN << string(14, UsefulSymboles.H) <<
+			UsefulSymboles.TR << endl;
+		cout << UsefulSymboles.V << string(11, ' ') << "Full Name" << string(12, ' ') << UsefulSymboles.V <<
+			string(1, ' ') << "Age" << string(1, ' ') << UsefulSymboles.V << " Seniority Level (CV) " << UsefulSymboles.V <<
+			"    Hired?    " << UsefulSymboles.V << endl;
+	}
+	else if (i == -1) {
+		cout << UsefulSymboles.BL << string(32, UsefulSymboles.H) << UsefulSymboles.T_UP << string(5, UsefulSymboles.H) <<
+			UsefulSymboles.T_UP << string(22, UsefulSymboles.H) << UsefulSymboles.T_UP << string(14, UsefulSymboles.H) <<
+			UsefulSymboles.BR << endl;
+	}
+	else {
+
+		int nameLen = (int)Employees.FullName.length();
+		int leftSpaceName = Employees.FullNameSpacesHalf;
+		int rightSpaceName = 32 - leftSpaceName - nameLen;
+		if (rightSpaceName < 0) rightSpaceName = 0;
+
+		int cvLen = (int)Employees.SeniorityLevelName.length();
+		int leftSpaceCV = Employees.SeniorityLevelNameSpacesHalf;
+		int rightSpaceCV = 22 - leftSpaceCV - cvLen;
+		if (rightSpaceCV < 0) rightSpaceCV = 0;
+
+		cout << UsefulSymboles.V << string(leftSpaceName, ' ') << Employees.FullName <<
+			string(rightSpaceName, ' ') << UsefulSymboles.V;
+		printf(" %03d %c", Employees.Age, UsefulSymboles.V);
+		cout << string(leftSpaceCV, ' ') << Employees.SeniorityLevelName <<
+			string(rightSpaceCV, ' ') << UsefulSymboles.V << isHiredName(Employees) <<
+			UsefulSymboles.V << endl;
+	}
+}
+
+void PrintBreaks(int Columns, int intervals[])
+{
+	stUsefulSymboles UsefulSymboles;
+	cout << UsefulSymboles.TR_J;
+	for (int i = 0; i < Columns; i++) {
+		for (int j = 0; j < intervals[i]; j++) {
+			cout << UsefulSymboles.H;
+		}
+		if (i + 1 != Columns) {
+			cout << UsefulSymboles.CR;
+		}
+	}
+	cout << UsefulSymboles.TL_J << endl;
+}
+
+void PrintBigMainCard()
+{
+	stUsefulSymboles UsefulSymboles;
+	vector<stEmployees> vEmployees;
+	stEmployees tempEmployees;
+	int intervals[4] = { 32, 5, 22, 14 };
+	do {
+		vEmployees.push_back(assembl());
+	} while (IsUserAgree());
+	system("cls");
+	PrintCardAndHiredOrNot(0, tempEmployees);
+
+	size_t index = 0;
+	for (stEmployees& emp : vEmployees) {
+		if (index == 0) {
+			PrintBreaks(4, intervals);
+		}
+		PrintCardAndHiredOrNot(1, emp);
+		if (index != vEmployees.size() - 1) {
+			PrintBreaks(4, intervals);
+		}
+		index++;
+	}
+	PrintCardAndHiredOrNot(-1, tempEmployees);
+}
+
+int main()
+{
+	SetConsoleOutputCP(437);
+	srand((unsigned)time(NULL));
+	PrintBigMainCard();
+	return 0;
+}
