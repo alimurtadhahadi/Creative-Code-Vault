@@ -1,0 +1,125 @@
+#include <iostream>
+#include <string>
+#include <windows.h>
+using namespace std;
+void Alert()
+{
+	for (int i = 0; i < 5; i++) {
+		system("color 40"); Sleep(200);
+		system("color 04"); Sleep(200);
+	}
+	system("color 0F");
+	system("cls");
+}
+bool CheckUserEnter(string UserEnter)
+{
+	if (UserEnter.empty() || UserEnter[0] == '.') {
+		return false;
+	}
+	int dotCount = 0;
+	for (size_t i = 0; i < UserEnter.length(); i++) {
+		if (UserEnter[i] == 46) {
+			dotCount++;
+			if (dotCount > 1) {
+				return false;
+			}
+		}
+		else if (UserEnter[i] < 48 || UserEnter[i] > 57) {
+			return false;
+		}
+	}
+	return true;
+}
+float UserEnterForPrice()
+{
+	string price = "";
+	while (true) {
+		cout << "please enter price : ";
+		cin >> price;
+		if (!CheckUserEnter(price)) {
+			cout << "SHUT UP! and enter vaild number" << endl;
+			Alert();
+			continue;
+		}
+		try {
+			if (stof(price) <= 0) {
+				cout << "Is this a debt we owe? enter a valid number " << endl;
+				Alert();
+				continue;
+			}
+		}
+		catch (...) {
+			cout << "SHUT UP! and enter vaild number" << endl;
+			Alert();
+			continue;
+		}
+		break;
+	}
+	system("cls");
+	return stof(price);
+}
+float UserEnterForDiscount()
+{
+	string discount = "";
+	while (true) {
+		cout << "please enter discount (without present (%)) : ";
+		cin >> discount;
+		if (!CheckUserEnter(discount)) {
+			cout << "SHUT UP! and enter vaild number" << endl;
+			Alert();
+			continue;
+		}
+		float val = 0;
+		try {
+			val = stof(discount);
+		}
+		catch (...) {
+			cout << "SHUT UP! and enter vaild number" << endl;
+			Alert();
+			continue;
+		}
+		if (val < 0 || val > 100) {
+			if (val < 0) {
+				cout << "ArE YOu DonKEY?!!,Where is there a negative discount?!" << endl;
+			}
+			else {
+				cout << "That means we'll owe you,shut up bro" << endl;
+			}
+			Alert();
+			continue;
+		}
+		break;
+	}
+	system("cls");
+	return stof(discount);
+}
+float finalPrice(float price, float discount)
+{
+	return price - (price * (discount / 100));
+}
+void PrintList(float price, float discount, float final_price)
+{
+	cout << "|Price       : " << price << endl;
+	cout << "|Discount    : " << discount << "%" << endl;
+	cout << "|------------------------------------------" << endl;
+	cout << "|Final price : ";
+	if (final_price == 0) { cout << "It's FREE!" << endl; }
+	else { cout << final_price << endl; }
+}
+int main()
+{
+	float* ptrPrice = new float;
+	float* ptrDiscount = new float;
+	float* ptrFinalPrice = new float;
+	*ptrPrice = UserEnterForPrice();
+	*ptrDiscount = UserEnterForDiscount();
+	*ptrFinalPrice = finalPrice(*ptrPrice, *ptrDiscount);
+	PrintList(*ptrPrice, *ptrDiscount, *ptrFinalPrice);
+	delete ptrPrice;
+	delete ptrDiscount;
+	delete ptrFinalPrice;
+	ptrPrice = nullptr;
+	ptrDiscount = nullptr;
+	ptrFinalPrice = nullptr;
+	return 0;
+}
