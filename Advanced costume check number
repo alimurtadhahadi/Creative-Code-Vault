@@ -1,0 +1,42 @@
+bool CheckUserEnterForNumbers(string UserEnter, bool isTheNumberInt, bool isTheNumberUnsigned)
+{
+	if (UserEnter.empty()) {
+		return false;
+	}
+	size_t startIndex = 0;
+	if (UserEnter[0] == '-') {
+		if (isTheNumberUnsigned) {
+			return false;
+		}
+		if (UserEnter.length() == 1) {
+			return false; 
+		}
+		startIndex = 1;
+	}
+	if (!isTheNumberInt) {
+		int dotCount = 0;
+		if (UserEnter[startIndex] == '.') {
+			return false;
+		}
+		if (UserEnter.back() == '.') {
+			return false;
+		}
+		for (size_t i = startIndex; i < UserEnter.length(); i++) {
+			if (UserEnter[i] == 46) {
+				dotCount++;
+				if (dotCount > 1) {
+					return false;
+				}
+			}
+		}
+	}
+	for (size_t i = startIndex; i < UserEnter.length(); i++) {
+		char c = UserEnter[i];
+		bool isDigit = (c >= 48 && c <= 57);
+		bool isAllowedDot = (!isTheNumberInt && c == 46);
+		if (!isDigit && !isAllowedDot) {
+			return false;
+		}
+	}
+	return true;
+}
