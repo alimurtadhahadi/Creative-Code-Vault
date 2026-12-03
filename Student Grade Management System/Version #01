@@ -1,0 +1,364 @@
+/*
+╔═══════════════════════════════════ ⚙️ ﷽ ═══════════════════════════════════════╗
+║  [ASSIGNMENT]  ║ «Student Grade Management System - Dynamic Table & Formatting» ║
+╠════════════════╬════════════════════════════════════════════════════════════════╣
+║  [TOPIC]       ║ «C++ Dynamic Allocation, Number Validation & Centered Table»   ║
+╠════════════════╬════════════════════════════════════════════════════════════════╣
+║  [CONTEXT]     ║ «Dynamic Arrays (string*, float**), Trailing-Zero Trimming,»   ║
+║                ║ «Grade Range (0-100) & Box-Drawing Table Alignment»            ║
+╠════════════════╬════════════════════════════════════════════════════════════════╣
+║  [DESCRIPTION] ║ «Console application for managing student & subject lists,»    ║
+║                ║ «validating numeric inputs (rejecting grades above 100),»      ║
+║                ║ «cleaning float strings without extra trailing zeros, and»     ║
+║                ║ «rendering a centered border table with memory cleanup.»       ║
+╠════════════════╬════════════════════════════════════════════════════════════════╣
+║  [DATE]        ║ «2026-12-03»                                                   ║
+╠════════════════╬════════════════════════════════════════════════════════════════╣
+║  [AUTHOR]      ║ «Ali_Dev (@Ali_DevCode_Lab)»                                   ║
+╚════════════════╩════════════════════════════════════════════════════════════════╝
+*/
+#include <iostream>
+#include <cmath>
+#include <string>
+#include <windows.h>
+using namespace std;
+void Alert()
+{
+	for (int i = 0; i < 5; i++) {
+		system("color 40"); Sleep(200);
+		system("color 04"); Sleep(200);
+	}
+	system("color 0F");
+	system("cls");
+}
+char ToAsciiChar(int code)
+{
+	return static_cast<unsigned char>(code);
+}
+bool CheckUserEnterForNumbers(string UserEnter, bool isTheNumberInt, bool isTheNumberUnsigned)
+{
+	if (UserEnter.empty()) {
+		return false;
+	}
+	size_t startIndex = 0;
+	if (UserEnter[0] == '-') {
+		if (isTheNumberUnsigned) {
+			return false;
+		}
+		if (UserEnter.length() == 1) {
+			return false; 
+		}
+		startIndex = 1;
+	}
+	if (!isTheNumberInt) {
+		int dotCount = 0;
+		if (UserEnter[startIndex] == '.') {
+			return false;
+		}
+		if (UserEnter.back() == '.') {
+			return false;
+		}
+		for (size_t i = startIndex; i < UserEnter.length(); i++) {
+			if (UserEnter[i] == 46) {
+				dotCount++;
+				if (dotCount > 1) {
+					return false;
+				}
+			}
+		}
+	}
+	for (size_t i = startIndex; i < UserEnter.length(); i++) {
+		char c = UserEnter[i];
+		bool isDigit = (c >= 48 && c <= 57);
+		bool isAllowedDot = (!isTheNumberInt && c == 46);
+		if (!isDigit && !isAllowedDot) {
+			return false;
+		}
+	}
+	return true;
+}
+int NumberOfStudents(bool &IsUserEnterIsZero)
+{
+	string NumberOfStudents = "";
+	bool CheckUserEnter = false;
+	do {
+		cout << "Please enter number of students : ";
+		cin >> NumberOfStudents;
+		CheckUserEnter = CheckUserEnterForNumbers(NumberOfStudents, true, true);
+		if (!CheckUserEnter) {
+			cout << "The number must be positive and not reletive number" << endl;
+			Alert();
+		}
+	} while (!CheckUserEnter);
+	if (stoi(NumberOfStudents) == 0) {
+		IsUserEnterIsZero = true;
+	}
+	return stoi(NumberOfStudents);
+}
+void NameOfStudents(int Number_ofStudents, string*& ptrNameOfStudents)
+{
+	ptrNameOfStudents = new string[Number_ofStudents];
+	cin.ignore();
+	for (int i = 0; i < Number_ofStudents; i++) {
+		cout << "Enter student #" << (i + 1) << " name : ";
+		getline(cin, ptrNameOfStudents[i]);
+	}
+}
+int NumberOfSubjects(bool& IsUserEnterIsZero)
+{
+	string NumberOfSubjects = "";
+	bool CheckUserEnter = false;
+	do {
+		cout << "Please enter number of subjects : ";
+		cin >> NumberOfSubjects;
+		CheckUserEnter = CheckUserEnterForNumbers(NumberOfSubjects, true, true);
+		if (!CheckUserEnter) {
+			cout << "The number must be positive and not reletive number" << endl;
+			Alert();
+		}
+	} while (!CheckUserEnter);
+	if (stoi(NumberOfSubjects) == 0) {
+		IsUserEnterIsZero = true;
+	}
+	return stoi(NumberOfSubjects);
+}
+void NameOfSubjects(int Number_ofSubjects, string*& ptrNameOfSubjects)
+{
+	ptrNameOfSubjects = new string[Number_ofSubjects];
+	cin.ignore();
+	for (int i = 0; i < Number_ofSubjects; i++) {
+		cout << "Enter subject #" << (i + 1) << " name : ";
+		getline(cin, ptrNameOfSubjects[i]);
+	}
+}
+void GradesOfStudents(int Number_ofStudents, string* ptrNameOfStudents, int Number_ofSubjects, string* ptrNameOfSubjects, float**& ptrGradesOfStudents)
+{
+	ptrGradesOfStudents = new float* [Number_ofStudents];
+	for (int i = 0; i < Number_ofStudents; i++) {
+		ptrGradesOfStudents[i] = new float[Number_ofSubjects];
+	}
+	for (int i = 0; i < Number_ofStudents; i++) {
+		cout << "Please enter " << *(ptrNameOfStudents + i) << " grades:\n";
+		for (int j = 0; j < Number_ofSubjects; j++) {
+			string Grades;
+			while (true) {
+				cout << (j + 1) << "." << ptrNameOfSubjects[j] << " : ";
+				cin >> Grades;
+				if (CheckUserEnterForNumbers(Grades, false, true)) {
+					try {
+						float gradeValue = stof(Grades);
+						if (gradeValue > 100.0f) {
+							cout << "Grade cannot be higher than 100, try again.\n";
+							continue;
+						}
+						ptrGradesOfStudents[i][j] = gradeValue;
+						break;
+					}
+					catch (...) {
+						cout << "Invalid number range, try again.\n";
+					}
+				}
+				else {
+					cout << "Invalid number, try again.\n";
+				}
+			}
+		}
+	}
+}
+void FinalAverage(int Number_ofStudents, int Number_ofSubjects,float** ptrGradesOfStudents, float*& ptrFinalAverage)
+{
+	ptrFinalAverage = new float[Number_ofStudents];
+	for (int i = 0; i < Number_ofStudents; i++) {
+		ptrFinalAverage[i] = 0.0f;
+		for (int j = 0; j < Number_ofSubjects; j++) {
+			ptrFinalAverage[i] += ptrGradesOfStudents[i][j];
+		}
+		ptrFinalAverage[i] = ptrFinalAverage[i] / float(Number_ofSubjects);
+	}
+}
+void PrintSomething()
+{
+	system("cls");
+	for (int i = 1; i <= 5; i++) {
+		cout << "Hold (Ctrl + scroll up)  to make the page smaller and the table fit in it \n";
+		cout << "i'll give you 5 sec \n";
+		cout << i;
+		Sleep(1000);
+		system("cls");
+	}
+}
+string FloatConvertedToStringWithoutExtraZeros(string Float)
+{
+	int popping = 0;
+	for (size_t i = 0; i < Float.length(); i++) {
+		if (Float[i] == '.') {
+			popping = 0;
+			for (size_t j = i + 1; j < Float.length(); j++) { 
+				if (Float[j] == '0') { 
+					popping++;
+				}
+				else {
+					popping = 0; 
+				}
+			}
+			break; 
+		}
+	}
+	for (int i = 0; i < popping && !Float.empty(); i++) {
+		Float.pop_back();
+	}
+	if (!Float.empty() && Float.back() == '.') {
+		Float.pop_back();
+	}
+	return Float;
+}
+int LengthOfLongestName(int Number_ofStudents,string* ptrNameOfStudents)
+{
+	int lengthOfLongestName = 0;
+	for (int i = 0; i < Number_ofStudents; i++) {
+		if (lengthOfLongestName < ptrNameOfStudents[i].length()) {
+			lengthOfLongestName = ptrNameOfStudents[i].length();
+		}
+	}
+	return lengthOfLongestName;
+}
+struct stUsefulSymboles
+{
+	char TL = ToAsciiChar(201);     // ╔
+	char TR = ToAsciiChar(187);     // ╗
+	char BL = ToAsciiChar(200);     // ╚
+	char BR = ToAsciiChar(188);     // ╝
+	char H = ToAsciiChar(205);      // ═
+	char V = ToAsciiChar(186);      // ║
+	char TR_J = ToAsciiChar(204);   // ╠
+	char TL_J = ToAsciiChar(185);   // ╣
+	char CR = ToAsciiChar(206);     // ╬
+	char T_DOWN = ToAsciiChar(203); // ╦
+	char T_UP = ToAsciiChar(202);   // ╩
+};
+void PrintList(int Number_ofStudents,string* ptrNameOfStudents,int Number_ofSubjects,      
+	string* ptrNameOfSubjects,float** ptrGradesOfStudents,float* ptrFinalAverage,int lengthOfLongestName     
+)
+{
+	if (lengthOfLongestName < 8) { lengthOfLongestName = 8; } // Enforce minimum width of 8 to fit "Students"
+	stUsefulSymboles UsefulSymboles;                          // Holds ASCII box-drawing characters for table borders
+
+	// 1. Top border of the table
+	cout << UsefulSymboles.TL << string(3, UsefulSymboles.H) // Left index cell top border (3 horizontal chars)
+		<< UsefulSymboles.T_DOWN << string(lengthOfLongestName + 2, UsefulSymboles.H); // Name column top border with 2 extra spaces
+
+	for (int i = 0; i < Number_ofSubjects; i++) { // Subject index to draw top border of each subject column
+		int pad = (ptrNameOfSubjects[i].length() <= 4) ? 5 : 2; // Extra padding added to column width for short vs. longer subject names
+		int colWidth = static_cast<int>(ptrNameOfSubjects[i].length()) + pad; // Full width of current subject column including padding
+		cout << UsefulSymboles.T_DOWN << string(colWidth, UsefulSymboles.H); // Horizontal top border matching colWidth
+	}
+
+	cout << UsefulSymboles.T_DOWN << string(9, UsefulSymboles.H) << UsefulSymboles.TR << endl; // Average column top border (width 9)
+
+	// 2. Header row
+	int leftHeaderPad = static_cast<int>(ceil((lengthOfLongestName - 8) / 2.0)) + 1;  // Left spaces added before "Students" header
+	int rightHeaderPad = static_cast<int>(floor((lengthOfLongestName - 8) / 2.0)) + 1; // Right spaces added after "Students" header
+
+	cout << UsefulSymboles.V << " N " // Index header cell with 1 space on each side
+		<< UsefulSymboles.V << string(leftHeaderPad, ' ') << "Students" << string(rightHeaderPad, ' ') // Center-pads "Students" with spaces
+		<< UsefulSymboles.V;
+
+	for (int i = 0; i < Number_ofSubjects; i++) { // Subject index to print centered subject headers
+		int pad = (ptrNameOfSubjects[i].length() <= 4) ? 5 : 2; // Extra space allowance for short or normal subject names
+		int colWidth = static_cast<int>(ptrNameOfSubjects[i].length()) + pad; // Total width allocated for this subject column
+		int totalSpace = colWidth - static_cast<int>(ptrNameOfSubjects[i].length()); // Total blank spaces available around the subject name
+		int leftPad = totalSpace / 2;            // Left spaces added before subject name
+		int rightPad = totalSpace - leftPad;     // Right spaces added after subject name
+
+		cout << string(leftPad, ' ') << ptrNameOfSubjects[i] << string(rightPad, ' ') << UsefulSymboles.V; // Prints spaced subject header
+	}
+
+	cout << " Average " << UsefulSymboles.V << endl; // Average header cell with 1 space on left and right
+
+	// 3. Student rows
+	for (int i = 0; i < Number_ofStudents; i++) { // Student index for each row
+		cout << UsefulSymboles.TR_J << string(3, UsefulSymboles.H) // Row divider for index column
+			<< UsefulSymboles.CR << string(lengthOfLongestName + 2, UsefulSymboles.H); // Row divider for student name column
+
+		for (int j = 0; j < Number_ofSubjects; j++) { // Subject index for each cell divider in the row
+			int pad = (ptrNameOfSubjects[j].length() <= 4) ? 5 : 2; // Extra padding for subject column
+			int colWidth = static_cast<int>(ptrNameOfSubjects[j].length()) + pad; // Total width of subject column
+			cout << UsefulSymboles.CR << string(colWidth, UsefulSymboles.H); // Row divider matching subject column width
+		}
+		cout << UsefulSymboles.CR << string(9, UsefulSymboles.H) << UsefulSymboles.TL_J << endl; // Row divider for Average column (width 9)
+
+		int nameLen = static_cast<int>(ptrNameOfStudents[i].length()); // Character count of current student's name
+		int totalNameSpace = (lengthOfLongestName + 2) - nameLen;      // Total spaces left around student name inside its column
+		int nLeft = totalNameSpace / 2;                                // Left spaces added before student name
+		int nRight = totalNameSpace - nLeft;                           // Right spaces added after student name
+
+		cout << UsefulSymboles.V << " " << (i + 1) << " " // Student number with 1 space on each side
+			<< UsefulSymboles.V << string(nLeft, ' ') << ptrNameOfStudents[i] << string(nRight, ' ') // Center-pads student name with spaces
+			<< UsefulSymboles.V;
+
+		for (int j = 0; j < Number_ofSubjects; j++) { // Subject index to print student's grade in subject j
+			string gradeStr = FloatConvertedToStringWithoutExtraZeros(to_string(ptrGradesOfStudents[i][j])); // Cleaned grade text without trailing zeros
+			int pad = (ptrNameOfSubjects[j].length() <= 4) ? 5 : 2; // Column padding rule for subject j
+			int colWidth = static_cast<int>(ptrNameOfSubjects[j].length()) + pad; // Total width of subject j column
+			int totalGradeSpace = colWidth - static_cast<int>(gradeStr.length()); // Total spaces remaining around gradeStr in the cell
+			int gLeft = totalGradeSpace / 2;         // Left spaces added before grade text
+			int gRight = totalGradeSpace - gLeft;    // Right spaces added after grade text
+
+			cout << string(gLeft, ' ') << gradeStr << string(gRight, ' ') << UsefulSymboles.V; // Center-pads grade with spaces
+		}
+
+		string avgStr = FloatConvertedToStringWithoutExtraZeros(to_string(ptrFinalAverage[i])); // Cleaned average text without trailing zeros
+		int totalAvgSpace = 9 - static_cast<int>(avgStr.length()); // Total spaces remaining around avgStr inside width-9 Average column
+		int aLeft = totalAvgSpace / 2;           // Left spaces added before average text
+		int aRight = totalAvgSpace - aLeft;      // Right spaces added after average text
+
+		cout << string(aLeft, ' ') << avgStr << string(aRight, ' ') << UsefulSymboles.V << endl; // Center-pads average with spaces
+	}
+
+	// 4. Bottom border of the table
+	cout << UsefulSymboles.BL << string(3, UsefulSymboles.H) // Bottom border for index column
+		<< UsefulSymboles.T_UP << string(lengthOfLongestName + 2, UsefulSymboles.H); // Bottom border for student name column
+
+	for (int i = 0; i < Number_ofSubjects; i++) { // Subject index to close bottom border of each subject column
+		int pad = (ptrNameOfSubjects[i].length() <= 4) ? 5 : 2; // Padding used for subject column width
+		int colWidth = static_cast<int>(ptrNameOfSubjects[i].length()) + pad; // Total width of subject column
+		cout << UsefulSymboles.T_UP << string(colWidth, UsefulSymboles.H); // Bottom horizontal line for subject column
+	}
+
+	cout << UsefulSymboles.T_UP << string(9, UsefulSymboles.H) << UsefulSymboles.BR << endl; // Bottom border for Average column
+}
+int main()
+{
+	bool IsUserEnterIsZero = false;
+	int numberOfStudents = NumberOfStudents(IsUserEnterIsZero);
+	if (IsUserEnterIsZero) { return 0; }
+	string* ptrNameOfStudents;
+	NameOfStudents(numberOfStudents, ptrNameOfStudents);
+
+	int numberOfSubjects = NumberOfSubjects(IsUserEnterIsZero);
+	if (IsUserEnterIsZero) { return 0; }
+	string* ptrNameOfSubjects;
+	NameOfSubjects(numberOfSubjects, ptrNameOfSubjects);
+
+	float** ptrGradesOfStudents;
+	GradesOfStudents(numberOfStudents, ptrNameOfStudents, numberOfSubjects, ptrNameOfSubjects, ptrGradesOfStudents);
+
+	float* ptrFinalAverage;
+	FinalAverage(numberOfStudents, numberOfSubjects, ptrGradesOfStudents, ptrFinalAverage);
+
+	int lengthOfLongestName = LengthOfLongestName(numberOfStudents, ptrNameOfStudents);
+
+	PrintSomething();
+
+	PrintList(numberOfStudents, ptrNameOfStudents, numberOfSubjects, ptrNameOfSubjects, ptrGradesOfStudents, ptrFinalAverage, lengthOfLongestName);
+
+	for (int i = 0; i < numberOfStudents; i++) {
+		delete[] ptrGradesOfStudents[i];
+	}
+	delete[] ptrGradesOfStudents;
+	delete[] ptrNameOfStudents;
+	delete[] ptrNameOfSubjects;
+	delete[] ptrFinalAverage;
+
+		return 0;
+}
